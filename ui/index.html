@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Pi 工作台</title>
+  <script src="appearance.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="preview.js" defer></script>
+ <script src="app.js" defer></script>
+  <script src="extras.js" defer></script>
+  <script src="skills.js" defer></script>
+  <link rel="stylesheet" href="skills.css">
+  <link rel="stylesheet" href="extras.css">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="i-mark" viewBox="0 0 24 24"><path d="M4 6h16v12H4zM8 10l3 2-3 2m5 0h3"/></symbol>
+ <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h5m4 0h7M4 17h10m4 0h2M9 4v6m5 4v6"/></symbol>
+ <symbol id="i-panel" viewBox="0 0 24 24"><path d="M4 5h16v14H4zm10 0v14"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+ <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+ <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M4 14v6h6M20 4l-6 6M4 20l6-6"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+ <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5m-5 5 5-5 5 5"/></symbol>
+ <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01m7 0h.01m7 0h.01" stroke-width="3"/></symbol>
+ <symbol id="i-change" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H6V3h1zm7 0v5h4M9 12h5m-2.5-2.5v5M10 17h4"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+ <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 10a7 7 0 1 0-1.8 7M19 5v5h-5"/></symbol>
+ <symbol id="i-plugin" viewBox="0 0 24 24"><path d="M4 4h6v2a2 2 0 1 0 4 0V4h6v6h-2a2 2 0 1 0 0 4h2v6h-6v-2a2 2 0 1 0-4 0v2H4v-6h2a2 2 0 1 0 0-4H4z"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
+ <symbol id="i-swarm" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.5"/><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M11 8.5 7 14.5m6-6 4 6m-8 2.5h6"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11v1a6 6 0 0 0 12 0v-1M12 18v3m-3 0h6"/></symbol>
+ <symbol id="i-listcheck" viewBox="0 0 24 24"><path d="m4 13 2 2 4-4m3 3h7m-7 5h7m-7-10h7M4 6h6"/></symbol>
+</svg>
+
+<div class="shell">
+ <nav class="rail" aria-label="应用导航">
+  <div class="brand"><div class="brand-mark"><svg><use href="#i-mark"/></svg></div><strong>Pi 工作台</strong></div>
+  <button id="newTask" class="new-task" type="button" aria-label="新建任务"><svg><use href="#i-add"/></svg><span>新建任务</span><kbd>N</kbd></button>
+  <section class="nav-section" aria-label="任务历史">
+   <div class="nav-title">任务历史</div>
+   <div id="taskList" class="task-list"></div><p id="noTasks" class="nav-empty">暂无任务</p>
+  </section>
+  <div class="rail-tools">
+   <button type="button" id="pluginsOpen" class="rail-tool" aria-label="插件"><svg><use href="#i-plugin"/></svg><span>插件</span></button>
+   <button type="button" id="schedulesOpen" class="rail-tool" aria-label="定时任务"><svg><use href="#i-clock"/></svg><span>定时任务</span></button>
+  </div>
+  <button type="button" id="settings" class="settings"><svg><use href="#i-sliders"/></svg><span>设置</span><span id="connectionDot" class="connection-dot"></span></button>
+ </nav>
+ <div class="main">
+  <header class="top">
+   <div class="crumb"><strong id="crumbPage">新建任务</strong><span id="taskMode" class="mode-tag" hidden>离线演示</span></div>
+   <div class="top-actions"><span id="phase" class="pill" role="status" hidden></span><button id="review" class="review-button" type="button" aria-controls="evidence" aria-expanded="false" hidden><svg><use href="#i-panel"/></svg><span>面板</span></button></div>
+  </header>
+  <div id="body" class="body">
+   <main class="content" aria-label="当前任务">
+    <div class="column">
+     <section id="intro" class="intro"><h1>今天要做什么？</h1></section>
+     <section id="task" class="task" hidden>
+      <div class="user-turn"><p id="taskGoal" class="goal" tabindex="-1"></p></div>
+      <div id="taskState" class="task-state" hidden></div>
+      <div id="taskResult" class="task-result" hidden></div>
+      <div id="resultCard" class="result-card" hidden>
+       <button id="viewChanges" type="button" class="change-link"><svg><use href="#i-change"/></svg><span id="changeLabel">查看变更</span><svg class="tail-icon"><use href="#i-arrow"/></svg></button>
+       <p id="resultTest" class="result-test" hidden></p>
+      </div>
+      <section id="recipeResult" class="recipe-result" aria-labelledby="recipeTitle" hidden>
+       <div class="recipe-head"><h2 id="recipeTitle">验收清单</h2><span>未执行 · 未验证</span></div>
+       <div id="recipeBody"></div>
+       <button id="recipeExport" type="button" class="secondary">导出验收清单</button>
+       <div id="recipeSaved" hidden><button id="openRecipeFolder" type="button" class="secondary">打开目录</button><p id="recipePath"></p></div>
+       <p id="recipeError" class="notice" role="status" hidden></p>
+      </section>
+      <div id="taskActions" class="task-actions">
+       <button id="viewSwarm" type="button" class="secondary" hidden><svg><use href="#i-swarm"/></svg><span id="swarmCount">子代理</span></button>
+       <button id="resume" type="button" class="primary" hidden>继续任务<svg><use href="#i-arrow"/></svg></button>
+       <button id="test" type="button" class="secondary" hidden>运行演示验收</button>
+       <button id="openWorkspace" type="button" class="secondary" hidden><svg><use href="#i-folder"/></svg>打开副本</button>
+      </div>
+      <details id="olderEvents" class="older-events" hidden><summary id="eventCount">运行记录</summary><ol id="timeline" class="timeline"></ol><p id="taskSource" class="task-source" hidden></p></details>
+     </section>
+     <div id="notice" class="notice" role="alert" hidden></div>
+     <form id="composer" class="composer">
+      <label for="goal" class="sr-only">任务目标</label>
+      <textarea id="goal" name="goal" placeholder="描述你要完成的任务…" rows="3" maxlength="3000" required></textarea>
+      <div class="composer-actions">
+       <div class="compose-tools">
+        <button id="projectToggle" type="button" aria-expanded="false" aria-controls="liveOptions"><svg><use href="#i-folder"/></svg><span id="projectLabel">选择项目</span><svg class="chevron"><use href="#i-chevron"/></svg></button>
+        <button id="modelShortcut" type="button">连接模型</button>
+        <button id="swarmToggle" class="swarm-button" type="button" aria-pressed="false" aria-label="对这项任务启用 Swarm" title="子代理并行只读检查，会额外调用模型" hidden><svg><use href="#i-swarm"/></svg><span>Swarm</span></button>
+        <details id="skillMenu" class="skill-menu" hidden><summary><span id="skillLabel">技能</span><svg><use href="#i-chevron"/></svg></summary>
+         <div class="mode-options skill-options"><button id="skillPickDefault" type="button" aria-pressed="true">普通任务</button><button id="skillPickInvestigation" type="button" aria-pressed="false">只读调查</button><button id="skillPickVerification" type="button" aria-pressed="false">项目验收</button></div>
+        </details>
+        <details id="modeMenu" class="mode-menu"><summary aria-label="任务选项" title="任务选项"><svg><use href="#i-more"/></svg></summary>
+         <div class="mode-options"><button id="scheduleFromTask" type="button">设为定时任务</button><button id="liveMode" type="button" aria-pressed="true">实际任务</button><button id="demoMode" type="button" aria-pressed="false">离线演示</button></div>
+        </details>
+       </div>
+       <div class="submit-tools"><button id="hexVoice" class="icon-button" type="button" aria-label="用 HEX 听写" title="用 HEX 听写"><svg><use href="#i-mic"/></svg></button><button id="start" class="primary" type="submit" aria-label="开始任务" title="开始任务 · Ctrl+Enter" disabled><svg><use href="#i-send"/></svg></button></div>
+      </div>
+      <p id="voiceHint" class="voice-hint" role="status" hidden></p>
+      <div id="demoOptions" class="sub-options" hidden><label class="check"><input type="checkbox" id="interrupt" checked>模拟一次中断</label></div>
+      <div id="liveOptions" class="sub-options project-options" hidden>
+       <label for="repo" class="sr-only">Git 仓库路径</label>
+       <div class="repo-entry">
+        <input id="repo" name="repo" placeholder="本机 Git 仓库路径" autocomplete="off" spellcheck="false" list="recentProjects">
+        <datalist id="recentProjects"></datalist>
+        <button id="pickProject" class="secondary" type="button">浏览…</button><button id="inspectProject" class="secondary" type="button">预检</button>
+       </div>
+       <p id="projectNotice" class="notice" role="status" hidden></p>
+       <div id="projectPreview" class="project-preview" hidden>
+        <div class="project-identity"><strong id="previewPath"></strong><span id="previewCommit"></span></div>
+        <details id="previewList"><summary id="previewCounts">文件范围</summary><ul id="previewFiles"></ul></details>
+        <label class="check"><input type="checkbox" id="allowSource"><span id="shareLabel">允许当前模型读取清单内的已提交文本</span></label>
+       </div>
+      </div>
+     </form>
+    </div>
+   </main>
+   <div id="resizeReview" class="resize-review" role="separator" aria-label="调整面板宽度" aria-orientation="vertical" aria-valuemin="35" aria-valuemax="70" aria-valuenow="46" tabindex="0" hidden></div>
+   <aside id="evidence" class="evidence" hidden aria-label="工作面板">
+    <div class="evidence-head">
+     <div class="panel-tabs" role="tablist" aria-label="面板内容">
+      <button id="changesTab" type="button" role="tab" aria-selected="true" aria-controls="changesPane"><svg><use href="#i-change"/></svg>变更<span id="diffCount" hidden></span></button>
+      <button id="swarmTab" type="button" role="tab" aria-selected="false" aria-controls="swarmPane" tabindex="-1" hidden><svg><use href="#i-swarm"/></svg>子代理</button>
+      <button id="previewTab" type="button" role="tab" aria-selected="false" aria-controls="previewPane" tabindex="-1" hidden><svg><use href="#i-eye"/></svg>预览</button>
+     </div>
+     <div class="review-actions"><button id="expandReview" class="icon-button" type="button" aria-pressed="false" aria-label="全宽面板" title="全宽面板"><svg><use href="#i-expand"/></svg></button><button id="closeReview" class="icon-button" type="button" aria-label="收起面板" title="收起面板"><svg><use href="#i-close"/></svg></button></div>
+    </div>
+    <section id="changesPane" class="panel-pane" role="tabpanel" aria-labelledby="changesTab">
+     <div class="diff-section">
+      <div class="diff-toolbar">
+       <label for="diffFile" class="sr-only">改动文件</label><select id="diffFile" hidden></select>
+       <button id="wrapDiff" class="secondary mini" type="button" aria-pressed="true">换行</button>
+       <button id="refreshDiff" class="icon-button mini" type="button" aria-label="刷新变更" title="刷新变更"><svg><use href="#i-refresh"/></svg></button>
+      </div>
+      <div id="diffEvidence"></div>
+     </div>
+     <div class="evidence-footer">
+      <button id="exportPatch" class="secondary" type="button" hidden>导出补丁</button>
+      <button id="completeReview" class="secondary" type="button" title="只标记审阅，不合并代码" hidden><svg><use href="#i-check"/></svg>标记已审阅</button>
+      <div id="exportResult" class="export-result" hidden><button id="openExports" class="secondary mini" type="button">打开补丁目录</button><p id="exportPath"></p></div>
+     </div>
+    </section>
+    <section id="swarmPane" class="panel-pane" role="tabpanel" aria-labelledby="swarmTab" hidden><div id="swarmRows" class="swarm-rows"></div></section>
+    <section id="previewPane" class="panel-pane" role="tabpanel" aria-labelledby="previewTab" hidden>
+     <div class="preview-toolbar"><label for="previewPage" class="sr-only">预览页面</label><select id="previewPage"></select><span class="static-badge" title="仅预览工作副本里的 HTML 和 CSS，不运行脚本">静态</span><button id="refreshPreview" class="icon-button mini" type="button" aria-label="刷新预览" title="刷新预览"><svg><use href="#i-refresh"/></svg></button></div>
+     <p id="previewError" class="preview-error" role="status" hidden></p>
+     <iframe id="previewFrame" title="本地 HTML 静态预览" sandbox="" referrerpolicy="no-referrer" hidden></iframe>
+    </section>
+   </aside>
+  </div>
+ </div>
+</div>
+<dialog id="settingsDialog" aria-labelledby="settingsTitle">
+  <div class="dialog-head"><h2 id="settingsTitle">设置</h2><button id="closeSettings" type="button" class="icon-button" aria-label="关闭设置"><svg><use href="#i-close"/></svg></button></div>
+  <div class="settings-tabs" role="tablist" aria-label="设置类别">
+   <button id="appearanceTab" type="button" role="tab" aria-selected="true" aria-controls="appearancePane">外观</button>
+   <button id="modelTab" type="button" role="tab" aria-selected="false" aria-controls="settingsForm" tabindex="-1">模型</button>
+  </div>
+  <section id="appearancePane" role="tabpanel" aria-labelledby="appearanceTab">
+   <fieldset class="theme-choices">
+    <legend class="sr-only">配色方案</legend>
+    <label class="theme-option">
+     <input type="radio" name="theme" value="oat" checked>
+     <span class="theme-sample oat-sample" aria-hidden="true"><i></i><i></i><i></i></span>
+     <span class="theme-name"><strong>炭黑＋燕麦</strong></span>
+    </label>
+    <label class="theme-option">
+     <input type="radio" name="theme" value="sea">
+     <span class="theme-sample sea-sample" aria-hidden="true"><i></i><i></i><i></i></span>
+     <span class="theme-name"><strong>岩黑＋淡青</strong></span>
+    </label>
+   </fieldset>
+   <p id="appearanceNotice" class="notice" role="status" hidden></p>
+  </section>
+  <form id="settingsForm" role="tabpanel" aria-labelledby="modelTab" hidden>
+  <p>兼容 Chat Completions。测试连接会发起一次短请求，不发送项目文件。</p>
+  <label for="profiles">最近的模型配置</label>
+  <select id="profiles"><option value="">手动填写地址和模型</option></select>
+  <label for="baseURL">API 地址</label><input id="baseURL" name="baseURL" type="url" value="https://api.openai.com/v1" required autocomplete="off" spellcheck="false">
+  <label for="model">模型 ID</label><input id="model" name="model" placeholder="供应商提供的模型 ID" required autocomplete="off" spellcheck="false">
+  <label for="apiKey">API 密钥</label><input id="apiKey" name="apiKey" type="password" placeholder="已有本机密钥时可留空" autocomplete="off" spellcheck="false">
+  <label class="check credential-check"><input id="rememberKey" type="checkbox">用 Windows 凭据管理器记住这次输入的密钥</label>
+  <p id="credentialState">不勾选时，新输入的密钥仅用于本次会话。</p>
+  <button id="forgetKey" class="secondary mini" type="button" hidden>清除当前模型已保存的密钥</button>
+  <div id="settingsNotice" class="notice" role="status" hidden></div>
+  <div class="dialog-actions model-actions"><button class="secondary" id="probeSettings" type="button">测试连接</button><button class="primary" id="saveSettings" type="submit">启用此模型</button></div>
+ </form>
+</dialog>
+<dialog id="pluginsDialog" class="tool-dialog" aria-labelledby="pluginsTitle">
+ <div class="dialog-head"><h2 id="pluginsTitle">插件</h2><button id="pluginsClose" class="icon-button" type="button" aria-label="关闭插件"><svg><use href="#i-close"/></svg></button></div>
+ <div class="plugin-tile">
+  <span class="plugin-icon"><svg><use href="#i-swarm"/></svg></span>
+  <div><strong>Swarm</strong><p>只读子代理并行分析，主代理统一改代码。</p></div>
+  <label class="check plugin-enable"><input type="checkbox" id="swarmEnable">启用</label>
+ </div>
+ <div class="plugin-tile">
+  <span class="plugin-icon"><svg><use href="#i-eye"/></svg></span><div><strong>只读调查</strong><p>循着源码找证据，不改文件。</p></div><label class="check plugin-enable"><input type="checkbox" id="investigationEnable">启用</label>
+ </div>
+ <div class="plugin-tile">
+  <span class="plugin-icon"><svg><use href="#i-listcheck"/></svg></span><div><strong>项目验收</strong><p>生成可导出的验收清单，不运行检查。</p></div><label class="check plugin-enable"><input type="checkbox" id="verificationEnable">启用</label>
+ </div>
+ <p id="pluginNotice" class="notice" role="status" hidden></p>
+</dialog>
+<dialog id="schedulesDialog" class="tool-dialog" aria-labelledby="schedulesTitle">
+ <div class="dialog-head"><h2 id="schedulesTitle">定时任务</h2><button id="schedulesClose" class="icon-button" type="button" aria-label="关闭定时任务"><svg><use href="#i-close"/></svg></button></div>
+ <div id="scheduleRows" class="schedule-rows"></div>
+ <form id="scheduleForm" hidden>
+  <div id="scheduleSummary" class="schedule-summary"></div>
+  <label for="scheduleWhen">开始时间（电脑本地）</label><input id="scheduleWhen" type="datetime-local" required>
+  <label for="scheduleRepeat">重复</label><select id="scheduleRepeat"><option value="once">仅一次</option><option value="daily">每天 · 最多 30 次</option></select>
+  <label class="check"><input id="scheduleApprove" type="checkbox" required>允许按计划向当前模型发送此任务和已确认的项目文件</label>
+  <p>仅在工作台打开且模型可用时运行，不补跑错过的时段。</p>
+  <div class="dialog-actions"><button id="scheduleCreate" class="primary" type="submit">保存计划</button></div>
+ </form>
+ <div id="scheduleEmpty" class="schedule-empty" hidden>暂无定时任务</div>
+ <p id="scheduleNotice" class="notice" role="status" hidden></p>
+ <div id="scheduleListActions" class="dialog-actions"><button id="scheduleDraft" class="primary" type="button"><svg><use href="#i-add"/></svg>新建定时任务</button></div>
+</dialog>
+</body></html>

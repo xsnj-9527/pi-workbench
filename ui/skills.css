@@ -1,0 +1,29 @@
+
+.skill-menu{position:relative}
+.skill-menu>summary{display:flex;min-height:30px;align-items:center;gap:4px;padding:0 6px;list-style:none;border-radius:7px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.skill-menu>summary::-webkit-details-marker{display:none}
+.skill-menu>summary:hover,.skill-menu[open]>summary,.skill-menu.chosen>summary{background:var(--hover);color:var(--text)}
+.skill-menu.chosen>summary{color:var(--accent)}
+.skill-menu>summary svg{width:12px;height:12px}
+.skill-options{right:0;left:auto}
+#hexVoice{min-height:31px;min-width:31px;border-radius:50%;padding:0;color:var(--muted);border-color:transparent}
+#hexVoice svg{width:16px;height:16px}
+.submit-tools{display:flex;align-items:center;flex:none;gap:3px}
+.voice-hint{color:var(--muted);padding:0 6px 4px;font-size:12px}
+#pluginsDialog .plugin-tile+.plugin-tile{margin-top:7px}
+.recipe-result{border:1px solid var(--line);border-radius:9px;padding:12px;background:var(--surface);margin:10px 0}
+.recipe-head{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.recipe-head h2{font-size:14px;overflow-wrap:anywhere}
+.recipe-head span{font-size:11px;color:var(--warn);white-space:nowrap}
+.recipe-result pre{font:12px/1.7 "Segoe UI","Microsoft YaHei UI",system-ui;white-space:pre-wrap;overflow-wrap:anywhere;max-height:42vh;overflow:auto;color:var(--muted)}
+.recipe-result button{min-height:30px;font-size:12px}
+#recipeSaved{padding-top:6px;display:flex;align-items:center;gap:8px;min-width:0}
+#recipePath{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:12px}
+@media(max-width:695px){.skill-menu>summary{gap:1px;padding-inline:3px}.submit-tools{gap:1px}}
+
+#recipeBody{max-height:45vh;overflow:auto;margin:9px 0;color:var(--muted);font-size:13px}
+#recipeBody details{margin:5px 0}#recipeBody summary{cursor:pointer}
+.recipe-steps{margin:6px 0;padding-left:24px}
+.recipe-steps>li{padding:4px 0 8px;overflow-wrap:anywhere}
+.recipe-steps strong{color:var(--text);font-weight:570}
+.recipe-steps p{font-size:12px;margin-top:3px}

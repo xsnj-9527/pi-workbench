@@ -1,0 +1,30 @@
+
+.rail-tools{display:grid;gap:2px;margin-top:auto}
+.settings{margin-top:2px}
+.rail-tool{justify-content:flex-start;color:var(--muted);font-size:13px;min-height:34px}
+.rail-tool svg{width:15px;height:15px}
+.swarm-button[aria-pressed="true"]{color:var(--accent);background:var(--accent-soft)}
+.swarm-rows{min-height:0;overflow:auto;padding:12px;display:grid;gap:7px;align-content:start}
+.swarm-row,.schedule-row{border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:var(--surface);display:grid;gap:4px 9px;grid-template-columns:minmax(0,1fr) auto}
+.swarm-row p,.schedule-row p{color:var(--muted);font-size:12px;margin:0;grid-column:1/-1;overflow-wrap:anywhere;white-space:pre-wrap}
+.swarm-status{font-size:11px;color:var(--quiet)}
+.swarm-status[data-status=running]{color:var(--accent)}
+.swarm-status[data-status=done]{color:var(--ok)}
+.swarm-status[data-status=failed]{color:var(--warn)}
+.tool-dialog{width:min(92vw,490px)}
+.tool-dialog .dialog-head{margin-bottom:13px}
+.plugin-tile{border:1px solid var(--line);border-radius:10px;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;background:var(--inset)}
+.plugin-tile p{margin:0;font-size:12px}
+.plugin-icon{width:32px;height:32px;display:grid;place-items:center;background:var(--accent-soft);border-radius:7px;color:var(--accent)}
+.plugin-enable{margin:0}
+#pluginNotice,#scheduleNotice{margin:8px 0 0}
+.schedule-rows{display:grid;gap:7px;max-height:50vh;overflow:auto}
+.schedule-row button{grid-row:1/3;grid-column:2}
+.schedule-row p{grid-column:1}
+.schedule-row strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.schedule-empty{color:var(--muted);font-size:13px}
+#scheduleForm{gap:6px}
+#scheduleForm p{font-size:12px;margin:2px 0}
+#scheduleRepeat{background:var(--inset);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:7px;font:inherit}
+.schedule-summary{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+@media(max-width:695px){.rail-tool{justify-content:center;padding:0}.rail-tool span,.swarm-button span{display:none}}
