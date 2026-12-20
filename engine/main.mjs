@@ -9,7 +9,9 @@ import {prepareInvestigation} from './investigation.mjs';
 import {makeVerificationPrompt,parseVerificationRecipe,renderVerificationMarkdown} from './verification.mjs';
 const skillIds=new Set(['investigation','verification']);
 import {createSchedule,takeDue,recordScheduleResult} from './schedules.mjs';
-const base=path.resolve(process.argv[process.argv.indexOf('--state')+1] || 'workbench-local');
+const stateIndex=process.argv.indexOf('--state');
+if(stateIndex!==-1&&(stateIndex+1>=process.argv.length||process.argv[stateIndex+1].startsWith('--'))){console.error('错误: --state 需要一个目录参数。');process.exit(1)}
+const base=path.resolve(stateIndex===-1?'workbench-local':process.argv[stateIndex+1]);
 fs.mkdirSync(base,{recursive:true});
 const stateFile=path.join(base,'state.json');
 const demoText='# Lumina Reader · 检索回归\n\n案例中有两个同名章节。检索时需要保留含证据的片段。\n';
@@ -21,6 +23,7 @@ function save(){
  const p=stateFile+'.tmp';fs.writeFileSync(p,JSON.stringify({task,history,settings,profiles,recentProjects,schedules,plugins}),{mode:0o600});fs.renameSync(p,stateFile);
 }
 if(task?.phase==='running'){task.phase='paused';if(Array.isArray(task.swarm))task.swarm=task.swarm.map(x=>['queued','running'].includes(x.status)?{...x,status:'cancelled',note:'窗口关闭，未完成。'}:x);task.events.push({kind:'warning',text:'上次窗口在任务运行时关闭，已保留工作副本。请手动继续。'});save()}
+if(!fs.existsSync(stateFile))save();
 const summary=({id,title,mode,phase,updatedAt,skill})=>({id,title,mode,phase,updatedAt,skill});
 const status=()=>({task,tasks:[task,...history].filter(Boolean).map(summary).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)),configured:Boolean(settings&&apiKey),connection:settings,profiles,recentProjects,schedules,plugins});
 function log(kind,text){const at=Date.now();task.updatedAt=at;task.events.push({kind,text:String(text).slice(0,1700),at});task.events=task.events.slice(-45);save()}
