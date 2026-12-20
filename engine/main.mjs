@@ -165,10 +165,17 @@ function file(root,p,writing=false){
  let here=root;
  for(let i=0;i<seg.length;i++){
   here=path.join(here,seg[i]);
-  if(writing&&i===seg.length-1&&!fs.existsSync(here))break;
-  if(!eq(fs.realpathSync(here),here)||fs.lstatSync(here).isSymbolicLink())throw Error('不跟随链接。');
-  const s=fs.lstatSync(here);if(i===seg.length-1&&(!s.isFile()||s.nlink!==1||s.size>96*1024))throw Error('只允许小型、非链接文本文件。');
+  let s;
+  try{s=fs.lstatSync(here)}catch(e){
+   if(e.code!=='ENOENT'||!writing)throw Error('只允许小型、非链接文本文件。');
+   break;
+  }
+  if(s.isSymbolicLink()||!eq(fs.realpathSync(here),here))throw Error('不跟随链接。');
+  if(i===seg.length-1){
+   if(!s.isFile()||s.nlink!==1||s.size>96*1024)throw Error('只允许小型、非链接文本文件。');
+  }else if(!s.isDirectory())throw Error('只允许小型、非链接文本文件。');
  }
+ if(writing)fs.mkdirSync(path.dirname(full),{recursive:true});
  return full;
 }
 function refresh(){
