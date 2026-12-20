@@ -22,7 +22,16 @@ plugins={swarm:true,investigation:true,verification:true,...plugins};
 function save(){
  const p=stateFile+'.tmp';fs.writeFileSync(p,JSON.stringify({task,history,settings,profiles,recentProjects,schedules,plugins}),{mode:0o600});fs.renameSync(p,stateFile);
 }
-if(task?.phase==='running'){task.phase='paused';if(Array.isArray(task.swarm))task.swarm=task.swarm.map(x=>['queued','running'].includes(x.status)?{...x,status:'cancelled',note:'窗口关闭，未完成。'}:x);task.events.push({kind:'warning',text:'上次窗口在任务运行时关闭，已保留工作副本。请手动继续。'});save()}
+if(task?.phase==='running'){
+ task.phase='paused';
+ if(Array.isArray(task.swarm))task.swarm=task.swarm.map(x=>['queued','running'].includes(x.status)?{...x,status:'cancelled',note:'窗口关闭，未完成。'}:x);
+ task.events.push({kind:'warning',text:'上次窗口在任务运行时关闭，已保留工作副本。请手动继续。'});
+ const sched=task.schedule;
+ if(sched&&typeof sched.id==='string'&&Number.isFinite(sched.scheduledFor)&&Array.isArray(schedules)){
+  schedules=schedules.map(s=>(s.id===sched.id&&s.lastRun?.status==='started'&&s.lastRun?.scheduledFor===sched.scheduledFor)?{...s,lastRun:{...s.lastRun,status:'failed',at:Date.now()}}:s);
+ }
+ save();
+}
 if(!fs.existsSync(stateFile))save();
 const summary=({id,title,mode,phase,updatedAt,skill})=>({id,title,mode,phase,updatedAt,skill});
 const status=()=>({task,tasks:[task,...history].filter(Boolean).map(summary).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)),configured:Boolean(settings&&apiKey),connection:settings,profiles,recentProjects,schedules,plugins});
