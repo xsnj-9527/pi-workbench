@@ -52,4 +52,50 @@ const cancelled = await runSwarm({
 assert.deepEqual(started, ["scope"]);
 assert.ok(cancelled.every(item => item.status === "cancelled" && !item.note));
 assert.ok((await runSwarm({runWorker: async () => null})).every(item => item.status === "failed"));
+
+// 空建议回归：空格换行、仅控制字符清洗后为空应直接 failed（不得先发 done），正常建议保持 done 并显示处理后文本。
+const emptyEvents = [], emptyCalls = [];
+let eActive = 0, eMaximum = 0;
+const emptyResults = await runSwarm({
+  onUpdate(event) { emptyEvents.push({...event}); },
+  runWorker: async (role) => {
+    emptyCalls.push(role.id);
+    eActive++;
+    eMaximum = Math.max(eMaximum, eActive);
+    try {
+      await pause(5);
+      if (role.id === "scope") return "  \n\t \r\n ";
+      if (role.id === "tests") return "\u0000\u0007\u001b\u001f\u202e\u2066";
+      return "  正常建议\x00保持简短。\n";
+    } finally { eActive--; }
+  }
+});
+assert.ok(eMaximum <= 2);
+assert.deepEqual(emptyCalls, swarmRoles.map(x => x.id));
+assert.deepEqual(emptyResults.map(x => x.id), swarmRoles.map(x => x.id));
+assert.deepEqual(emptyResults.map(x => x.status), ["failed", "failed", "done"]);
+assert.equal(emptyResults[0].note, "未收到可用建议。");
+assert.equal(emptyResults[1].note, "未收到可用建议。");
+assert.ok(emptyResults[0].note.trim().length > 0);
+assert.ok(emptyResults[1].note.trim().length > 0);
+assert.equal(emptyResults[2].note, "正常建议保持简短。");
+for (const id of emptyCalls) {
+  assert.deepEqual(emptyEvents.filter(x => x.id === id).map(x => x.status),
+    ["queued", "running", id === "outcome" ? "done" : "failed"]);
+}
+
+// 取消优先于空建议判定：中止后返回空白仍为 cancelled 且无 note，不发 done/failed。
+const emptyAbort = new AbortController(), cancelEvents = [];
+const emptyCancelled = await runSwarm({
+  signal: emptyAbort.signal,
+  onUpdate(event) { cancelEvents.push({...event}); },
+  runWorker: async (role, {signal}) => {
+    assert.equal(signal, emptyAbort.signal);
+    emptyAbort.abort();
+    return "  \n ";
+  },
+});
+assert.ok(emptyCancelled.every(item => item.status === "cancelled" && !item.note));
+assert.deepEqual(cancelEvents.filter(x => x.id === "scope").map(x => x.status),
+  ["queued", "running", "cancelled"]);
 console.log("PASS swarm: stable roles, parallelism <=2, isolated failure, no retries, cancellation, bounded redacted notes");

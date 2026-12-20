@@ -59,8 +59,13 @@ export async function runSwarm({runWorker, onUpdate, redact = [], signal} = {}) 
       try {
         const result = await runWorker(swarmRoles[i], {signal});
         if (signal?.aborted) update(i, "cancelled");
-        else if (typeof result === "string") update(i, "done", safeNote(result, redact));
-        else update(i, "failed", "未收到可用建议。");
+        else if (typeof result !== "string") update(i, "failed", "未收到可用建议。");
+        else {
+          // 先清洗判定再一次性派发状态：不得先发 done 再改为 failed。
+          const note = safeNote(result, redact);
+          if (!note) update(i, "failed", "未收到可用建议。");
+          else update(i, "done", note);
+        }
       } catch {
         // 不返回供应商错误、原始请求或密钥；不会重试。
         update(i, signal?.aborted ? "cancelled" : "failed", signal?.aborted ? undefined : "未能获取建议。");
