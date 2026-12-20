@@ -40,7 +40,7 @@ function git(dir,args,input){
  const env={...process.env};
  for(const k of Object.keys(env)) if(/^GIT_/i.test(k)) delete env[k];
  Object.assign(env,{GIT_CONFIG_GLOBAL:process.platform==='win32'?'NUL':'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_TERMINAL_PROMPT:'0',GIT_OPTIONAL_LOCKS:'0',GIT_NO_LAZY_FETCH:'1'});
- const r=spawnSync('git',['-c','core.hooksPath='+path.join(base,'disabled-hooks'),'-c','core.autocrlf=false','-c','core.fsmonitor=false','-C',dir,...args],{windowsHide:true,env,input,timeout:20000,maxBuffer:5*1024*1024});
+ const r=spawnSync('git',['-c','core.hooksPath='+path.join(base,'disabled-hooks'),'-c','core.autocrlf=false','-c','core.fsmonitor=false','-c','core.quotepath=false','-C',dir,...args],{windowsHide:true,env,input,timeout:20000,maxBuffer:5*1024*1024});
  if(r.error||r.status!==0)throw Error('Git 未能完成操作。请确认本机已装 Git，且输入的是本机仓库路径。');
  return r.stdout;
 }
@@ -422,8 +422,8 @@ async function action(name,p={}){
   requireTask();if(running||!['review','reviewed','paused'].includes(task.phase))throw Error('请等工作副本稳定后再导出。');
   return exportPatch();
  }
- case 'export_recipe':{
-  requireTask();if(running||task.skill!=='verification'||!task.recipe||!task.recipeMarkdown||task.phase!=='review')throw Error('没有可导出的验收清单。');
+  case 'export_recipe':{
+   requireTask();if(running||task.skill!=='verification'||!task.recipe||!task.recipeMarkdown||!['review','reviewed'].includes(task.phase))throw Error('没有可导出的验收清单。');
   const dir=path.join(stateReal,'exports');fs.mkdirSync(dir,{recursive:true});
   if(!samePath(fs.realpathSync(dir),dir))throw Error('导出目录位置异常。');
   const out=path.join(dir,'VERIFY-'+task.id.slice(0,8)+'-'+randomUUID().slice(0,8)+'.md');

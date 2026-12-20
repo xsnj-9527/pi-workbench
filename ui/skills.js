@@ -48,7 +48,7 @@ function paintSkillTask(t){
  const label=projectSkills[t?.skill];
  if(label){$("taskMode").textContent=label;$("taskMode").hidden=false;}
  else if(t?.mode==="demo")$("taskMode").textContent="离线演示";
- const readyRecipe=Boolean(t?.phase==="review"&&t.recipe&&t.recipeMarkdown);
+  const readyRecipe=Boolean(["review","reviewed"].includes(t?.phase)&&t.recipe&&t.recipeMarkdown);
  $("recipeResult").hidden=!readyRecipe;
  if(readyRecipe){
   $("recipeTitle").textContent=t.recipe.objective;
